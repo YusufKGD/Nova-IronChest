@@ -1,0 +1,7 @@
+{
+  "parent": "ironchest:block/chest_lid_template",
+  "textures": {
+    "texture": "ironchest:block/netherite_chest",
+    "particle": "ironchest:block/netherite_chest"
+  }
+}

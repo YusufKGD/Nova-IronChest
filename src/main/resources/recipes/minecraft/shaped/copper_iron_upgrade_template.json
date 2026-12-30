@@ -1,0 +1,12 @@
+{
+  "result": "ironchest:copper_iron_upgrade_template",
+  "shape": [
+    "CCC",
+    "C#C",
+    "CCC"
+  ],
+  "ingredients": {
+    "C": "minecraft:copper_ingot",
+    "#": "minecraft:iron_ingot"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "template": "ironchest:copper_iron_upgrade_template",
+  "base": "minecraft:copper_chest; minecraft:exposed_copper_chest; minecraft:weathered_copper_chest; minecraft:oxidized_copper_chest",
+  "addition": "minecraft:iron_block",
+  "result": "ironchest:iron_chest"
+}

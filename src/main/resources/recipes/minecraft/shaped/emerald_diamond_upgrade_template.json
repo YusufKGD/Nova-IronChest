@@ -1,0 +1,12 @@
+{
+  "result": "ironchest:emerald_diamond_upgrade_template",
+  "shape": [
+    "EEE",
+    "E#E",
+    "EEE"
+  ],
+  "ingredients": {
+    "E": "minecraft:emerald",
+    "#": "minecraft:diamond"
+  }
+}

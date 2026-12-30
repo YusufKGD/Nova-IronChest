@@ -1,0 +1,12 @@
+{
+  "result": "ironchest:diamond_netherite_upgrade_template",
+  "shape": [
+    "DDD",
+    "D#D",
+    "DDD"
+  ],
+  "ingredients": {
+    "D": "minecraft:diamond",
+    "#": "minecraft:netherite_ingot"
+  }
+}

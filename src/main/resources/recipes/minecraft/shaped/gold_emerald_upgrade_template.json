@@ -1,0 +1,12 @@
+{
+  "result": "ironchest:gold_emerald_upgrade_template",
+  "shape": [
+    "GGG",
+    "G#G",
+    "GGG"
+  ],
+  "ingredients": {
+    "G": "minecraft:gold_ingot",
+    "#": "minecraft:emerald"
+  }
+}

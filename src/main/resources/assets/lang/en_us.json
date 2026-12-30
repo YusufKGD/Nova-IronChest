@@ -1,0 +1,13 @@
+{
+  "block.ironchest.iron_chest": "Iron Chest",
+  "block.ironchest.gold_chest": "Gold Chest",
+  "block.ironchest.emerald_chest": "Emerald Chest",
+  "block.ironchest.diamond_chest": "Diamond Chest",
+  "block.ironchest.netherite_chest": "Netherite Chest",
+
+  "item.ironchest.copper_iron_upgrade_template": "Copper to Iron Chest Upgrade Template",
+  "item.ironchest.iron_gold_upgrade_template": "Iron to Gold Chest Upgrade Template",
+  "item.ironchest.gold_emerald_upgrade_template": "Gold to Emerald Chest Upgrade Template",
+  "item.ironchest.emerald_diamond_upgrade_template": "Emerald to Diamond Chest Upgrade Template",
+  "item.ironchest.diamond_netherite_upgrade_template": "Diamond to Netherite Chest Upgrade Template"
+}

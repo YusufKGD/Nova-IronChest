@@ -1,0 +1,6 @@
+{
+  "template": "ironchest:iron_gold_upgrade_template",
+  "base": "ironchest:iron_chest",
+  "addition": "minecraft:gold_block",
+  "result": "ironchest:gold_chest"
+}

@@ -1,0 +1,13 @@
+{
+  "block.ironchest.iron_chest": "Demir Sandık",
+  "block.ironchest.gold_chest": "Altın Sandık",
+  "block.ironchest.emerald_chest": "Zümrüt Sandık",
+  "block.ironchest.diamond_chest": "Elmas Sandık",
+  "block.ironchest.netherite_chest": "Netherite Sandık",
+
+  "item.ironchest.copper_iron_upgrade_template": "Bakır -> Demir Sandık Yükseltme Şablonu",
+  "item.ironchest.iron_gold_upgrade_template": "Demir -> Altın Sandık Yükseltme Şablonu",
+  "item.ironchest.gold_emerald_upgrade_template": "Altın -> Zümrüt Sandık Yükseltme Şablonu",
+  "item.ironchest.emerald_diamond_upgrade_template": "Zümrüt -> Elmas Sandık Yükseltme Şablonu",
+  "item.ironchest.diamond_netherite_upgrade_template": "Elmas -> Netherite Sandık Yükseltme Şablonu"
+}

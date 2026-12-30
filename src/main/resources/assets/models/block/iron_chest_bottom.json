@@ -1,0 +1,7 @@
+{
+  "parent": "ironchest:block/chest_bottom_template",
+  "textures": {
+    "texture": "ironchest:block/iron_chest",
+    "particle": "ironchest:block/iron_chest"
+  }
+}

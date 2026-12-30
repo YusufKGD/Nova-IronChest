@@ -1,0 +1,6 @@
+{
+  "template": "ironchest:gold_emerald_upgrade_template",
+  "base": "ironchest:gold_chest",
+  "addition": "minecraft:emerald_block",
+  "result": "ironchest:emerald_chest"
+}

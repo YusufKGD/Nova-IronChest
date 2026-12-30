@@ -1,0 +1,6 @@
+{
+  "template": "ironchest:emerald_diamond_upgrade_template",
+  "base": "ironchest:emerald_chest",
+  "addition": "minecraft:diamond_block",
+  "result": "ironchest:diamond_chest"
+}

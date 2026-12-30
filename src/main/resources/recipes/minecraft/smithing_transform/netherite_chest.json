@@ -1,0 +1,6 @@
+{
+  "template": "ironchest:diamond_netherite_upgrade_template",
+  "base": "ironchest:diamond_chest",
+  "addition": "minecraft:netherite_block",
+  "result": "ironchest:netherite_chest"
+}

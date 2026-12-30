@@ -1,0 +1,12 @@
+{
+  "result": "ironchest:iron_gold_upgrade_template",
+  "shape": [
+    "III",
+    "I#I",
+    "III"
+  ],
+  "ingredients": {
+    "I": "minecraft:iron_ingot",
+    "#": "minecraft:gold_ingot"
+  }
+}
