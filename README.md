@@ -4,6 +4,18 @@
   <p><strong>Progressive, scrollable, animated Iron Chests for <a href="https://github.com/xenondevs/Nova">Nova</a> on Paper servers.</strong></p>
 
   <p>
+    <a href="https://modrinth.com/plugin/iron-chests-paperized">
+      <img src="https://img.shields.io/badge/Download%20on-Modrinth-1bd96a?style=for-the-badge&logo=modrinth&logoColor=white" alt="Download on Modrinth" />
+    </a>
+  </p>
+
+  <p>
+    <a href="https://modrinth.com/plugin/iron-chests-paperized">
+      <img src="https://img.shields.io/modrinth/dt/iron-chests-paperized?style=flat-square&logo=modrinth&label=downloads&color=1bd96a" alt="Modrinth Downloads" />
+    </a>
+    <a href="https://modrinth.com/plugin/iron-chests-paperized">
+      <img src="https://img.shields.io/modrinth/v/iron-chests-paperized?style=flat-square&logo=modrinth&label=modrinth&color=1bd96a" alt="Modrinth Version" />
+    </a>
     <a href="https://github.com/YusufKGD/Nova-IronChest/stargazers">
       <img src="https://img.shields.io/github/stars/YusufKGD/Nova-IronChest?style=flat-square&logo=github" alt="GitHub Stars" />
     </a>
@@ -12,10 +24,6 @@
     </a>
     <img src="https://img.shields.io/badge/Minecraft-26.4.1-brightgreen?style=flat-square" alt="Minecraft 26.4.1" />
     <img src="https://img.shields.io/badge/Nova-0.26.x-blueviolet?style=flat-square" alt="Nova 0.26.x" />
-  </p>
-
-  <p>
-    <em>Pre-built downloads are distributed exclusively on <strong>Modrinth</strong> (link coming soon).</em>
   </p>
 </div>
 
@@ -77,10 +85,10 @@ Each upgrade template is crafted in a Crafting Table by surrounding the target t
 
 > [!IMPORTANT]
 > **Pre-built JAR files are NOT uploaded to GitHub Releases.**
-> Please download official builds from **Modrinth** *(page link will be added here once published)*.
+> Please download official builds exclusively from [**Modrinth**](https://modrinth.com/plugin/iron-chests-paperized).
 
-1. Install **Nova** on your Paper `26.4.1` server and start it once.
-2. Download the latest `IronChest-<version>+Nova-0.26.jar` from **Modrinth**.
+1. Install [**Nova**](https://modrinth.com/plugin/nova-framework) on your Paper `26.4.1` server and start it once.
+2. Download the latest `IronChest-<version>+Nova-0.26.jar` from [**Modrinth**](https://modrinth.com/plugin/iron-chests-paperized).
 3. Place the JAR into your server's `plugins/` folder alongside Nova.
 4. Restart your server so Nova rebuilds and serves the updated resource pack.
 
