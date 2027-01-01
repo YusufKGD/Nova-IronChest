@@ -44,6 +44,7 @@ import xyz.xenondevs.nova.ui.menu.item.installInventoryScrollSupport
 import xyz.xenondevs.nova.ui.menu.item.scrollBar
 import xyz.xenondevs.nova.ui.overlay.guitexture.getTitle
 import xyz.xenondevs.nova.util.CubeFaceMap
+import xyz.xenondevs.nova.util.CubeFaceSet
 import xyz.xenondevs.nova.util.advance
 import xyz.xenondevs.nova.util.runTask
 import xyz.xenondevs.nova.util.yaw
@@ -113,6 +114,11 @@ open class CustomChest(
         mergedInventory = networkedInventory
     )
 
+    // Faces automatically set to NONE only because a vanilla Container is adjacent;
+    // tracked separately so user-configured Logistics cable / Wrench settings are never overwritten.
+    private var vanillaIsolatedFaces: CubeFaceSet by storedValue("vanillaIsolatedFaces", persistent = false) { CubeFaceSet.NONE }
+    private var savedFaceConfigs: CubeFaceMap<NetworkConnectionType?> by storedValue("savedFaceConfigs", persistent = false) { CubeFaceMap.NULL }
+
     val nmsContainer: Container = CustomChestContainer(this)
 
     val totalSlots: Int
@@ -148,19 +154,16 @@ open class CustomChest(
     override fun requestsLocalNetwork(face: BlockFace): Boolean = false
 
     override fun handlePlace(ctx: Context<BlockPlace>) {
-        super.handlePlace(ctx)
         @Suppress("UnstableApiUsage")
         val placedName = ctx[BlockPlace.BLOCK_ITEM_STACK]?.getData(DataComponentTypes.CUSTOM_NAME)
         if (placedName != null) {
             customName = placedName
         }
 
-        // Set initial face isolation before handleEnable() registers this tile entity in Nova's network state
-        var config = itemHolder.connectionConfig
-        for (face in CARDINAL_FACES) {
-            config = config.with(face, desiredConnectionType(face))
-        }
-        itemHolder.connectionConfig = config
+        // Isolate faces touching vanilla containers BEFORE super.handlePlace() queues AddEndPointTask
+        applyInitialVanillaIsolation()
+
+        super.handlePlace(ctx)
 
         if (ctx[BlockPlace.BLOCK_PLACE_EFFECTS]) {
             val level = (block.world as CraftWorld).handle
@@ -238,7 +241,12 @@ open class CustomChest(
     override fun handleEnable() {
         super.handleEnable()
         lidDisplay.spawn()
-        updateNeighborNetworkConnections()
+        // Run on the next tick so LoadChunkTask (chunk load) or handlePlace() (new block) has already queued first
+        runTask {
+            if (isEnabled) {
+                updateNeighborNetworkConnections()
+            }
+        }
     }
 
     override fun handleDisable() {
@@ -260,46 +268,118 @@ open class CustomChest(
         tickLidAnimation()
     }
 
+    private fun applyInitialVanillaIsolation() {
+        var config = itemHolder.connectionConfig
+        var isolated = vanillaIsolatedFaces
+        var saved = savedFaceConfigs
+        var changed = false
+
+        for (face in CARDINAL_FACES) {
+            if (isAdjacentVanillaContainer(face)) {
+                if (face !in isolated) {
+                    val prev = config[face]
+                    saved = saved.with(face, if (prev == NetworkConnectionType.NONE) NetworkConnectionType.BUFFER else prev)
+                    isolated += face
+                }
+                if (config[face] != NetworkConnectionType.NONE) {
+                    config = config.with(face, NetworkConnectionType.NONE)
+                    changed = true
+                }
+            } else if (face in isolated) {
+                val restored = saved[face] ?: NetworkConnectionType.BUFFER
+                isolated -= face
+                saved = saved.with(face, null)
+                if (config[face] != restored) {
+                    config = config.with(face, restored)
+                    changed = true
+                }
+            }
+        }
+
+        vanillaIsolatedFaces = isolated
+        savedFaceConfigs = saved
+        if (changed) {
+            itemHolder.connectionConfig = config
+        }
+    }
+
     /**
-     * Re-evaluates Nova item network face connections when an adjacent block changes, ensuring
-     * vanilla containers adjacent to this chest never form a Nova local item network while
-     * Nova cables and machines always connect on all 6 sides.
+     * Re-evaluates Nova item network face isolation when an adjacent block changes or the chunk loads:
+     * - Auto-registers pre-existing chests missing from Nova's NetworkState (e.g. upgraded worlds or pasted schematics).
+     * - Isolates faces touching vanilla containers (Hoppers, Droppers, vanilla Chests, etc.) so Nova never forms
+     *   a local item loop while vanilla automation continues via [CustomChestContainer].
+     * - Preserves user-configured Logistics cable attachment & Wrench settings on all other faces.
      */
     fun updateNeighborNetworkConnections() {
         if (!isEnabled)
             return
 
-        val desired = HashMap<BlockFace, NetworkConnectionType>(6)
+        val adjacentVanilla = HashMap<BlockFace, Boolean>(6)
         for (face in CARDINAL_FACES) {
-            desired[face] = desiredConnectionType(face)
+            adjacentVanilla[face] = isAdjacentVanillaContainer(face)
         }
 
-        NetworkManager.queueWrite(block.chunkPos) { state ->
-            if (this !in state)
-                return@queueWrite
+        NetworkManager.queue(block.chunkPos) { state ->
+            if (!isEnabled || !isValid)
+                return@queue false
+
+            if (this !in state) {
+                runTask {
+                    if (isEnabled && isValid) {
+                        applyInitialVanillaIsolation()
+                        NetworkManager.queueAddEndPoint(this, updateNodes = true)
+                    }
+                }
+                return@queue false
+            }
 
             val itemNetworkType = DefaultNetworkTypes.ITEM.get()
-            var current: CubeFaceMap<NetworkConnectionType> = itemHolder.connectionConfig
-            for ((face, targetType) in desired) {
-                if (current[face] != targetType) {
-                    current = current.with(face, targetType)
-                    itemHolder.connectionConfig = current
-                    state.handleEndPointAllowedFacesChange(this, itemNetworkType, face)
+            var current = itemHolder.connectionConfig
+            var isolated = vanillaIsolatedFaces
+            var saved = savedFaceConfigs
+            var anyChanged = false
+
+            for (face in CARDINAL_FACES) {
+                if (adjacentVanilla[face] == true) {
+                    if (face !in isolated) {
+                        val prev = current[face]
+                        saved = saved.with(face, if (prev == NetworkConnectionType.NONE) NetworkConnectionType.BUFFER else prev)
+                        isolated += face
+                    }
+                    if (current[face] != NetworkConnectionType.NONE) {
+                        current = current.with(face, NetworkConnectionType.NONE)
+                        itemHolder.connectionConfig = current
+                        state.handleEndPointAllowedFacesChange(this, itemNetworkType, face)
+                        anyChanged = true
+                    }
+                } else if (face in isolated) {
+                    val restored = saved[face] ?: NetworkConnectionType.BUFFER
+                    isolated -= face
+                    saved = saved.with(face, null)
+                    if (current[face] != restored) {
+                        current = current.with(face, restored)
+                        itemHolder.connectionConfig = current
+                        state.handleEndPointAllowedFacesChange(this, itemNetworkType, face)
+                        anyChanged = true
+                    }
                 }
             }
+
+            vanillaIsolatedFaces = isolated
+            savedFaceConfigs = saved
+            anyChanged
         }
     }
 
-    private fun desiredConnectionType(face: BlockFace): NetworkConnectionType {
+    private fun isAdjacentVanillaContainer(face: BlockFace): Boolean {
+        val level = (block.world as CraftWorld).handle
+        val neighborPos = BlockPos(block.x + face.modX, block.y + face.modY, block.z + face.modZ)
+        if (!level.isLoaded(neighborPos))
+            return false
         val neighbor = block.getRelative(face)
-        if (!neighbor.blockType.isNova) {
-            val level = (block.world as CraftWorld).handle
-            val neighborPos = BlockPos(neighbor.x, neighbor.y, neighbor.z)
-            if (level.getBlockEntity(neighborPos) is Container) {
-                return NetworkConnectionType.NONE
-            }
-        }
-        return NetworkConnectionType.BUFFER
+        if (neighbor.blockType.isNova)
+            return false
+        return level.getBlockEntity(neighborPos) is Container
     }
 
     private fun addPlayerViewer(player: Player) {

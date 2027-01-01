@@ -2,7 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 group = "kgd.ironchest"
-version = "1.0.0"
+version = "1.0.1"
 
 plugins {
     alias(libs.plugins.kotlin)
